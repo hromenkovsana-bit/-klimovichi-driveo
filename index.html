@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Климовичи: За рулём</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9bc9e8;font-family:Arial,sans-serif;touch-action:none}
+canvas{display:block;width:100%;height:100%}#start{position:absolute;inset:0;background:#101820dd;color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+h1{font-size:30px;margin:0 0 10px}p{max-width:330px;line-height:1.4;color:#d5e0e8}button{border:0;border-radius:14px;padding:15px 22px;font-size:18px;font-weight:bold;background:#f3c443;color:#17212b}
+#hud{position:absolute;top:12px;left:12px;color:white;text-shadow:0 2px 4px #000;font-weight:bold;font-size:18px}
+.controls{position:absolute;bottom:18px;left:0;right:0;display:flex;justify-content:space-between;padding:0 18px;pointer-events:none}
+.pad{display:flex;gap:10px}.ctrl{pointer-events:auto;background:#17212bcc;color:white;border:2px solid #ffffff88;border-radius:16px;width:66px;height:66px;font-size:23px;touch-action:none}
+#gas{background:#168a50dd}#brake{background:#bd3434dd}
+</style></head>
+<body>
+<canvas id="game"></canvas><div id="hud">0 км/ч</div>
+<div class="controls"><div class="pad"><button class="ctrl" data-k="left">◀</button><button class="ctrl" data-k="right">▶</button></div><div class="pad"><button class="ctrl" id="brake" data-k="brake">Тормоз</button><button class="ctrl" id="gas" data-k="gas">ГАЗ</button></div></div>
+<div id="start"><h1>Климовичи: За рулём</h1><p>Свободная поездка на Citroën C5. Это первая тестовая версия с условным городским окружением.</p><button id="go">Начать поездку</button></div>
+<script>
+(()=>{const c=document.getElementById('game'),ctx=c.getContext('2d'),hud=document.getElementById('hud'),start=document.getElementById('start');
+let w=0,h=0,run=false,speed=0,steer=0,offset=0,last=0;const keys={};
+function resize(){w=c.width=innerWidth*devicePixelRatio;h=c.height=innerHeight*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);w=innerWidth;h=innerHeight}addEventListener('resize',resize);resize();
+function draw(){ctx.clearRect(0,0,w,h);let horizon=h*.42;
+let sky=ctx.createLinearGradient(0,0,0,horizon);sky.addColorStop(0,'#79b9e8');sky.addColorStop(1,'#d7e9f2');ctx.fillStyle=sky;ctx.fillRect(0,0,w,horizon);
+ctx.fillStyle='#65985a';ctx.fillRect(0,horizon,w,h-horizon);
+for(let i=0;i<18;i++){let z=((i/18+offset*.002)%1),y=horizon+z*z*(h-horizon),scale=.2+z*1.6;let x=((i%2)?w*.08:w*.92)+(i%3-1)*25;ctx.fillStyle='#6b4934';ctx.fillRect(x-7*scale,y-26*scale,14*scale,26*scale);ctx.fillStyle=['#d9c6a5','#c6d1d6','#e4d6c1'][i%3];ctx.fillRect(x-24*scale,y-62*scale,48*scale,38*scale);ctx.fillStyle='#51443a';ctx.fillRect(x-27*scale,y-66*scale,54*scale,7*scale)}
+let bend=steer*35;ctx.fillStyle='#4b4c50';ctx.beginPath();ctx.moveTo(w*.44+bend,horizon);ctx.lineTo(w*.56+bend,horizon);ctx.lineTo(w*.98,h);ctx.lineTo(w*.02,h);ctx.closePath();ctx.fill();
+ctx.strokeStyle='#eee';ctx.lineWidth=3;ctx.setLineDash([25,22]);ctx.lineDashOffset=-offset*2;ctx.beginPath();ctx.moveTo(w*.5+bend,horizon);ctx.lineTo(w*.5,h);ctx.stroke();ctx.setLineDash([]);
+ctx.fillStyle='#202a34';ctx.beginPath();ctx.moveTo(w*.32,h);ctx.lineTo(w*.37,h*.78);ctx.quadraticCurveTo(w*.5,h*.7,w*.63,h*.78);ctx.lineTo(w*.68,h);ctx.fill();
+ctx.fillStyle='#173c58';ctx.beginPath();ctx.moveTo(w*.36,h);ctx.lineTo(w*.39,h*.81);ctx.quadraticCurveTo(w*.5,h*.75,w*.61,h*.81);ctx.lineTo(w*.64,h);ctx.fill();ctx.fillStyle='#8bb6c9';ctx.fillRect(w*.425,h*.82,w*.15,h*.075);
+ctx.fillStyle='#d9e3e8';ctx.fillRect(w*.345,h*.94,w*.07,h*.025);ctx.fillRect(w*.585,h*.94,w*.07,h*.025);
+}
+function frame(t){let dt=Math.min(.05,(t-last)/1000||.016);last=t;if(run){if(keys.gas)speed=Math.min(180,speed+70*dt);else speed=Math.max(0,speed-12*dt);if(keys.brake)speed=Math.max(0,speed-130*dt);steer+=( ((keys.left?-1:0)+(keys.right?1:0))-steer)*Math.min(1,dt*5);offset+=speed*dt*.16;hud.textContent=Math.round(speed)+' км/ч'}draw();requestAnimationFrame(frame)}requestAnimationFrame(frame);
+document.getElementById('go').addEventListener('click',()=>{run=true;start.style.display='none'});
+document.querySelectorAll('[data-k]').forEach(b=>{let k=b.dataset.k;const on=e=>{e.preventDefault();keys[k]=true},off=e=>{e.preventDefault();keys[k]=false};b.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,off))});
+})();
+</script></body></html>
